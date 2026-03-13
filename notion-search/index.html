@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Notion Workspace Search</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  padding:30px;
+  background:#f9f9f9;
+}
+
+h2{
+  margin-bottom:20px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  font-size:16px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  box-sizing:border-box;
+  margin-bottom:20px;
+}
+
+.result{
+  padding:10px;
+  border-bottom:1px solid #ddd;
+}
+
+.result a{
+  text-decoration:none;
+  color:#2b6cb0;
+  font-weight:500;
+}
+
+.result a:hover{
+  text-decoration:underline;
+}
+</style>
+</head>
+<body>
+
+<h2>Search My Notion</h2>
+
+<input id="searchBox" placeholder="Type to search your workspace...">
+<div id="results"></div>
+
+<script>
+const searchBox = document.getElementById("searchBox");
+
+searchBox.addEventListener("input", async () => {
+  const query = searchBox.value;
+
+  if(query.length < 2){
+    document.getElementById("results").innerHTML = "";
+    return;
+  }
+
+  try {
+    const response = await fetch("/.netlify/functions/search?q=" + encodeURIComponent(query));
+    const data = await response.json();
+
+    const results = data.results.map(item => {
+      return `
+        <div class="result">
+          <a href="${item.url}" target="_blank">${item.title}</a>
+        </div>
+      `;
+    });
+
+    document.getElementById("results").innerHTML = results.join("");
+  } catch (err) {
+    console.error("Error fetching results:", err);
+    document.getElementById("results").innerHTML = "<div class='result'>Error fetching results</div>";
+  }
+});
+</script>
+
+</body>
+</html>
